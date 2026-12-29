@@ -14,13 +14,13 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="author" content="Sajad Digital Services">
+    <meta name="author" content="JobGader">
     <meta name="theme-color" content="#1b3a6b">
     <meta name="google-site-verification" content="OXrNNeaVvS-g-hiCo0sSs2paH_CgPJ_8DB04L46sKWk" />
     @php
         $metaDescription =
             trim($__env->yieldContent('meta_description')) ?:
-            'Find hand-checked job openings across '.$coverage->topList().'. Search by location, category and experience level on Sajad Digital Services — free to apply, no account needed.';
+            'Find hand-checked job openings across '.$coverage->topList().'. Search by location, category and experience level on JobGader — free to apply, no account needed.';
         // Google truncates past roughly 160 characters. The country list is
         // read from the listings now, so an authored description can grow past
         // that on its own when a new country is added.
@@ -39,7 +39,12 @@
         // A page's own <title> is always the better default.
         $ogTitle =
             trim($__env->yieldContent('og_title')) ?:
-            (trim($__env->yieldContent('title')) ?: 'Sajad Digital Services - Find Your Dream Job Today');
+            (trim($__env->yieldContent('title')) ?: 'JobGader - Find Your Dream Job Today');
+
+        // Canonical host is always non-www jobgader.com, even if the page was
+        // reached (or a view hard-coded) the www host.
+        $canonicalUrl = trim($__env->yieldContent('canonical')) ?: url()->current();
+        $canonicalUrl = preg_replace('#^(https?://)www\.#', '$1', $canonicalUrl);
     @endphp
 
     <meta name="description" content="{{ $metaDescription }}">
@@ -49,14 +54,14 @@
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1')">
     <meta name="google-site-verification" content="NEZhtXbrZZkQYcz5kQO1hT17Vs27bb3VYUgrjUTUeQ0">
     <meta name="keywords" content="@yield('meta_keywords', $metaKeywords)">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
     @stack('meta')
     <meta property="og:title" content="{{ $ogTitle }}">
     <meta property="og:description" content="@yield('og_description', $metaDescription)">
     <meta property="og:image" content="@yield('og_image', asset('public/user/images/home-background-03.jpg'))">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:url" content="@yield('canonical', url()->current())">
-    <meta property="og:site_name" content="Sajad Digital Services">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:site_name" content="JobGader">
     <meta name="twitter:card" content="@yield('twitter_card', 'summary_large_image')">
     <meta name="twitter:title" content="{{ $ogTitle }}">
     <meta name="twitter:description" content="@yield('og_description', $metaDescription)">
@@ -420,7 +425,7 @@
                             <a href="/">
                                 {{-- The gold and silver mark reads on the white header and on the
                                      dark one, so both themes are served by the one file. --}}
-                                <img src="{{ asset('public/user/images/sajad-navbar.png') }}?v={{ $assetVersion('user/images/sajad-navbar.png') }}" alt="Sajad Digital Services" fetchpriority="high" decoding="async" width="239" height="48">
+                                <img src="{{ asset('public/user/images/sajad-navbar.png') }}?v={{ $assetVersion('user/images/sajad-navbar.png') }}" alt="JobGader" fetchpriority="high" decoding="async" width="239" height="48">
                             </a>
                         </div>
                         <nav id="navigation">
@@ -2012,8 +2017,8 @@
                         <div class="col-xl-4 col-md-12">
                             <div class="utf-footer-item-links">
                                 <a href="/"><img class="footer-logo" loading="lazy" decoding="async"
-                                        src="{{ asset('public/user/images/sajad-navbar.png') }}" alt="Sajad Digital Services" width="239" height="48"></a>
-                                <p>Sajad Digital Services lists hand-checked openings in {{ $coverage->count() }} countries &mdash; {{ $coverage->topList() }} &mdash;
+                                        src="{{ asset('public/user/images/sajad-navbar.png') }}" alt="JobGader" width="239" height="48"></a>
+                                <p>JobGader lists hand-checked openings in {{ $coverage->count() }} countries &mdash; {{ $coverage->topList() }} &mdash;
                                     from general labour and hospitality through to skilled trades and senior
                                     engineering, alongside guides on which visa sponsorship routes are
                                     genuinely open. Free to search, and no account needed to apply.</p>
@@ -2097,7 +2102,7 @@
                     <div class="container-fluid px-5">
                         <div class="row">
                             <div class="col-xl-12">
-                                Copyright &copy; 2026 Sajad Digital Services. All Rights Reserved.
+                                Copyright &copy; 2026 JobGader. All Rights Reserved.
                                 <span class="footer-legal-links">
                                     <a href="{{ url('/privacy-policy') }}">Privacy Policy</a>
                                     <a href="{{ url('/terms-of-service') }}">Terms of Service</a>
@@ -2525,9 +2530,9 @@
             $waFloatNumber = preg_replace('/\D+/', '', (string) config('site.whatsapp'));
         @endphp
         @if($waFloatNumber !== '')
-            <a href="https://wa.me/{{ $waFloatNumber }}?text={{ rawurlencode('Hi, I found you on Sajad Digital Services.') }}"
+            <a href="https://wa.me/{{ $waFloatNumber }}?text={{ rawurlencode('Hi, I found you on JobGader.') }}"
                class="wa-float" target="_blank" rel="noopener"
-               aria-label="Message Sajad Digital Services on WhatsApp">
+               aria-label="Message JobGader on WhatsApp">
                 <i class="icon-brand-whatsapp" aria-hidden="true"></i>
                 <span>WhatsApp</span>
             </a>

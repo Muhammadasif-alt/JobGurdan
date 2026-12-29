@@ -112,9 +112,12 @@ class Job extends Model
     // Scopes and helpers for advanced searching and filtering
     public function scopeActive($query)
     {
+        // Active means open AND fresh: jobs older than 30 days are treated as
+        // expired here as well as by the jobs:expire-old cron, so listings,
+        // counts and the sitemap agree even if the cron is not running.
         return $query->where(function ($q) {
-            $q->where('status', 'active')->orWhereNull('status');
-        });
+            $q->where('jobs.status', 'active')->orWhereNull('jobs.status');
+        })->where('jobs.created_at', '>=', now()->subDays(30));
     }
 
     public function scopeKeyword($query, $keywords)

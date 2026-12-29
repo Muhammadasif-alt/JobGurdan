@@ -14,7 +14,9 @@ class CanonicalRedirect
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $enforceCanonicalHost = app()->environment('production');
+        $host = $request->getHost();
+        $enforceCanonicalHost = app()->environment('production')
+            || $host === 'jobgader.com' || $host === 'www.jobgader.com';
 
         // 1. Redirect www → non-www (301 permanent)
         if ($enforceCanonicalHost && str_starts_with($request->getHost(), 'www.')) {

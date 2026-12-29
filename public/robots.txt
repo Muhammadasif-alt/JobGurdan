@@ -14,6 +14,7 @@ Disallow: /register
 Disallow: /password/
 Disallow: /email/verify
 Disallow: /api/
+Disallow: /cron/
 Disallow: /*?token=
 Disallow: /*?session=
 
@@ -35,4 +36,4 @@ User-agent: Googlebot-Image
 Allow: /
 
 # Sitemap location (absolute URL — required by Google/Bing)
-Sitemap: https://sajaddigitalservices.com/sitemap.xml
+Sitemap: https://jobgader.com/sitemap.xml

@@ -114,8 +114,12 @@ class UserJobController extends Controller
             return Scholarship::query()
                 ->published()
                 ->select(['id', 'title', 'slug', 'provider', 'country', 'study_level', 'funding_type', 'award_value', 'deadline', 'deadline_note', 'featured_image', 'is_featured', 'published_at'])
+                // Open deadlines first (soonest closing at the top); closed
+                // scholarships only fill leftover slots, never lead the section.
+                ->orderByRaw('CASE WHEN deadline IS NULL OR deadline >= ? THEN 0 ELSE 1 END', [today()->toDateString()])
+                ->orderByRaw('deadline IS NULL')
+                ->orderBy('deadline')
                 ->orderByDesc('is_featured')
-                ->latest('published_at')
                 ->take(6)
                 ->get();
         });
@@ -123,7 +127,7 @@ class UserJobController extends Controller
         // Latest openings for the homepage grid under the hero (4 per row x 2 rows).
         // Only the columns the card renders are selected — keeps the cached payload small.
         $featuredJobs = Cache::remember('home.featuredJobs', 600, function () {
-            return Job::select(['id', 'position', 'employment_type', 'created_at', 'advertiser_id', 'location_id', 'category_id'])
+            return Job::active()->select(['id', 'position', 'employment_type', 'created_at', 'advertiser_id', 'location_id', 'category_id'])
                 ->with([
                     'advertiser:id,name,logo',
                     'location:id,name,area',

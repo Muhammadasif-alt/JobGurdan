@@ -138,7 +138,7 @@ Route::view('/disclaimer', 'pages.disclaimer')->name('pages.disclaimer');
 
 // ============================================
 // HTTP-triggered scheduler (fallback for hosts where shell cron is unreliable)
-// Hit via cron: wget -q -O- "https://sajaddigitalservices.com/cron/run?token=YOUR_SECRET"
+// Hit via cron: wget -q -O- "https://jobgader.com/cron/run?token=YOUR_SECRET"
 // ============================================
 Route::get('/cron/run', function (\Illuminate\Http\Request $request) {
     if ($request->query('token') !== config('app.cron_token', 'change-me-jobs-cron-2026')) {
@@ -189,12 +189,21 @@ Route::get('/sitemap.xml', function () use ($jobsPerSitemap) {
     $today = now()->toDateString();
     $jobCount = 0;
     try {
-        $jobCount = (int) \App\Models\Job::query()->count();
+        $jobCount = (int) \App\Models\Job::query()->active()->count();
     } catch (\Throwable $e) {
     }
     $jobChunks = max(1, (int) ceil($jobCount / $jobsPerSitemap));
 
-    $entries = ['core', 'categories', 'locations', 'companies', 'blog', 'scholarships'];
+    $entries = ['core', 'categories', 'locations'];
+    // An empty child sitemap in the index is a quality signal against us;
+    // only list companies once at least one company page exists.
+    try {
+        if (\App\Models\Advertiser::query()->exists()) {
+            $entries[] = 'companies';
+        }
+    } catch (\Throwable $e) {
+    }
+    $entries = array_merge($entries, ['blog', 'scholarships']);
     for ($i = 1; $i <= $jobChunks; $i++) {
         $entries[] = "jobs-{$i}";
     }
@@ -346,6 +355,9 @@ Route::get('/sitemap-jobs-{chunk}.xml', function (int $chunk) use ($sitemapUrl, 
             ->where(function ($q) {
                 $q->where('jobs.status', 'active')->orWhereNull('jobs.status');
             })
+            // Same freshness window as Job::scopeActive(), so the sitemap and
+            // the /jobs listing always submit/show the same set of jobs.
+            ->where('jobs.created_at', '>=', now()->subDays(30))
             ->select('jobs.id', 'jobs.position', 'locations.name as location_name', 'jobs.updated_at')
             ->orderBy('jobs.id', 'desc')
             ->skip(($chunk - 1) * $jobsPerSitemap)
