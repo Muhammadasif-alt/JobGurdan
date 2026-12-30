@@ -200,7 +200,22 @@ Route::get('/sitemap.xml', function () use ($jobsPerSitemap) {
     }
     $jobChunks = (int) ceil($jobCount / $jobsPerSitemap);
 
-    $entries = ['core', 'categories', 'locations', 'companies', 'blog', 'scholarships'];
+    $entries = ['core', 'categories', 'locations'];
+    // An empty child sitemap in the index is a quality signal against us.
+    // Mirror the sitemap-companies filter: only list it when at least one
+    // company page actually qualifies for the sitemap.
+    try {
+        $hasIndexableCompany = \App\Models\Advertiser::query()
+            ->where('name', 'not like', '%'.\App\Models\Job::ROUND_UP_ADVERTISER_MARKER.'%')
+            ->whereIn('id', \App\Models\Job::query()->active()->vacancy()->select('advertiser_id')
+                ->groupBy('advertiser_id')->havingRaw('COUNT(*) >= ?', [\App\Models\Job::MIN_INDEXABLE_LISTING_VACANCIES]))
+            ->exists();
+        if ($hasIndexableCompany) {
+            $entries[] = 'companies';
+        }
+    } catch (\Throwable $e) {
+    }
+    $entries = array_merge($entries, ['blog', 'scholarships']);
     for ($i = 1; $i <= $jobChunks; $i++) {
         $entries[] = "jobs-{$i}";
     }
@@ -360,6 +375,10 @@ Route::get('/sitemap-jobs-{chunk}.xml', function (int $chunk) use ($sitemapUrl, 
             ->leftJoin('locations', 'jobs.location_id', '=', 'locations.id')
             ->where(function ($q) {
                 $q->where(fn ($status) => $status->where('jobs.status', 'active')->orWhereNull('jobs.status'))->where('jobs.listing_type', 'vacancy');
+            })
+            // Mirror the expires_at guard in Job::scopeActive().
+            ->where(function ($q) {
+                $q->whereNull('jobs.expires_at')->orWhere('jobs.expires_at', '>=', now());
             })
             ->select('jobs.id', 'jobs.position', 'jobs.description', 'locations.name as location_name', 'jobs.updated_at')
             ->orderBy('jobs.id', 'desc')

@@ -185,8 +185,13 @@ class Job extends Model
     // Scopes and helpers for advanced searching and filtering
     public function scopeActive($query)
     {
+        // Active also means not past its own closing date: ExpireOldJobs flips
+        // status when expires_at passes, but listings/sitemap must agree even
+        // if that cron is not running on the host.
         return $query->where(function ($q) {
-            $q->where('status', 'active')->orWhereNull('status');
+            $q->where('jobs.status', 'active')->orWhereNull('jobs.status');
+        })->where(function ($q) {
+            $q->whereNull('jobs.expires_at')->orWhere('jobs.expires_at', '>=', now());
         });
     }
 

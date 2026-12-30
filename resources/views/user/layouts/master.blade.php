@@ -47,6 +47,11 @@
             (trim($__env->yieldContent('title')) ?: 'JobGader - Find Your Dream Job Today'),
             ENT_QUOTES | ENT_HTML5
         );
+
+        // Canonical host is always non-www jobgader.com, even if the page was
+        // reached (or a view hard-coded) the www host.
+        $canonicalUrl = trim($__env->yieldContent('canonical')) ?: url()->current();
+        $canonicalUrl = preg_replace('#^(https?://)www\.#', '$1', $canonicalUrl);
     @endphp
 
     <meta name="description" content="{{ $metaDescription }}">
@@ -56,13 +61,13 @@
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1')">
     <meta name="google-site-verification" content="NEZhtXbrZZkQYcz5kQO1hT17Vs27bb3VYUgrjUTUeQ0">
     <meta name="keywords" content="@yield('meta_keywords', $metaKeywords)">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
     @stack('meta')
     <meta property="og:title" content="{{ $ogTitle }}">
     <meta property="og:description" content="@yield('og_description', $metaDescription)">
     <meta property="og:image" content="@yield('og_image', asset('public/user/images/home-background-03.jpg'))">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:site_name" content="JobGader">
     <meta name="twitter:card" content="@yield('twitter_card', 'summary_large_image')">
     <meta name="twitter:title" content="{{ $ogTitle }}">
